@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIIP Vocabulary Quiz App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+      background-color: #0A0E1A;
+      color: white;
+    }
+    .app-card {
+      background-color: #161B2E;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-amber-500 selection:text-black">
+
+  <header class="w-full max-w-md mx-auto px-4 pt-4 flex justify-between items-center z-10">
+    <div class="flex flex-col">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">KIIP Study Helper</span>
+      <h1 class="text-lg font-bold text-[#FFC107]">កម្មវិធីតេស្តពាក្យសព្ទ</h1>
+    </div>
+    <div class="bg-[#161B2E] px-3 py-1.5 rounded-full border border-slate-700/50 flex items-center gap-2">
+      <span class="text-xs text-[#94A3B8]">ពិន្ទុ:</span>
+      <span id="score-display" class="font-bold text-[#FFC107]">0</span>
+    </div>
+  </header>
+
+  <main class="w-full max-w-md mx-auto p-4 flex-grow flex flex-col justify-center">
+    
+    <div id="quiz-container" class="w-full app-card rounded-3xl p-6 shadow-2xl border border-slate-800 relative overflow-hidden">
+      
+      <div class="w-full bg-slate-800 h-1.5 rounded-full mb-6 overflow-hidden">
+        <div id="progress-bar" class="bg-[#FFC107] h-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="flex justify-between items-center mb-4 text-xs text-[#94A3B8] font-semibold">
+        <span id="question-number">សំណួរទី 1/35</span>
+        <span class="bg-amber-500/10 text-[#FFC107] px-2 py-0.5 rounded-md">중급 Vocabulary</span>
+      </div>
+
+      <div class="text-center my-6">
+        <h2 id="korean-word" class="text-3xl font-bold tracking-wide text-white mb-2">공감대가 없다</h2>
+        <p id="khmer-reading" class="text-sm text-[#94A3B8] italic font-medium">[កុង-ហ្គាំ-ដែ-ហ្គា អប-តា]</p>
+      </div>
+
+      <div class="flex justify-center mb-6">
+        <button id="tts-btn" onclick="toggleAudio()" class="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white font-medium px-4 py-2 rounded-xl transition text-sm border border-slate-700">
+          <span id="audio-icon">🔈</span> <span id="audio-text">ស្តាប់សំឡេង</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <button id="hint-btn" onclick="useHint()" class="flex items-center justify-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-[#FFC107] border border-amber-500/30 font-semibold py-2.5 px-3 rounded-xl transition text-xs">
+          💡 តម្រុយភាសាកូរ៉េ
+        </button>
+        <button id="fifty-btn" onclick="useFiftyFifty()" class="flex items-center justify-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-[#FFC107] border border-amber-500/30 font-semibold py-2.5 px-3 rounded-xl transition text-xs">
+          🌓 កាត់ចម្លើយ 50/50
+        </button>
+      </div>
+
+      <div id="hint-box" class="hidden bg-slate-900/60 p-3 rounded-xl border border-slate-800 mb-4 text-center">
+        <div class="flex justify-center items-center gap-2 mb-1">
+          <p id="korean-hint" class="text-sm font-semibold text-amber-400"></p>
+          <button onclick="playHintAudio()" class="text-xs bg-slate-800 p-1 rounded hover:bg-slate-700">🔈</button>
+        </div>
+        <p id="khmer-hint" class="text-xs text-[#94A3B8]"></p>
+      </div>
+
+      <div id="options-container" class="space-y-3">
+        </div>
+
+      <div id="explanation-container" class="hidden mt-6 pt-4 border-t border-slate-800">
+        <div id="status-alert" class="flex items-center gap-2 font-bold mb-2"></div>
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 text-sm">
+          <h4 class="font-semibold text-amber-400 mb-1">🔍 ការពន្យល់ពាក្យសព្ទ៖</h4>
+          <p id="explanation-text" class="text-white leading-relaxed mb-3"></p>
+          <button id="next-btn" onclick="nextQuestion()" class="w-full bg-[#FFC107] hover:bg-amber-500 text-black font-bold py-3 px-4 rounded-xl transition duration-200 shadow-lg shadow-amber-500/10">
+            បន្តទៅមុខទៀត ➔
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="result-container" class="hidden w-full app-card rounded-3xl p-6 shadow-2xl border border-slate-800 text-center">
+      <div class="text-6xl mb-4">🎉</div>
+      <h2 class="text-2xl font-bold text-white mb-1">បញ្ចប់ការធ្វើតេស្ត!</h2>
+      <p class="text-[#94A3B8] text-sm mb-6">អ្នកបានឆ្លងកាត់រាល់ពាក្យសព្ទទាំងអស់ដោយជោគជ័យ។</p>
+      
+      <div class="bg-slate-900/50 rounded-2xl p-4 border border-slate-800 max-w-xs mx-auto mb-6">
+        <span class="text-xs text-[#94A3B8] block uppercase tracking-wider">លទ្ធផលពិន្ទុសរុប</span>
+        <span id="final-score" class="text-4xl font-extrabold text-[#FFC107]">0</span>
+        <span class="text-sm text-[#94A3B8] block mt-1">លើ 35 ពិ​ន្ទុ</span>
+      </div>
+
+      <button onclick="restartQuiz()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-3 px-4 rounded-xl border border-slate-700 transition mb-4">
+        🔄 ធ្វើតេស្តឡើងវិញ
+      </button>
+
+      <h3 class="text-left font-bold text-lg text-amber-400 mt-6 mb-3 flex items-center gap-2">
+        <span>📋 របៀបរំលឹកចម្លើយ (Review Mode)</span>
+      </h3>
+      <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1 text-left">
+        </div>
+    </div>
+
+  </main>
+
+  <footer class="w-full text-center py-4 text-xs text-[#94A3B8] border-t border-slate-900 bg-[#0A0E1A]">
+    &copy; 2026 វិញ្ញាសាសាកល្បងពាក្យសព្ទ KIIP ថ្នាក់មធ្យម ២ • រក្សាសិទ្ធិគ្រប់យ៉ាង
+  </footer>
+
+  <script>
+    // 1. Full Dataset containing all 35 words provided by user without exclusion
+    const wordDataset = [
+      { id: 1, word: "공감대가 없다", reading: "កុង-ហ្គាំ-ដែ-ហ្គា អប-តា", correct: "គ្មានចំណុចរួម/មិនយល់ចិត្តគ្នា", options: ["គ្មានចំណុចរួម/មិនយល់ចិត្តគ្នា", "មានចំណុចរួមល្អ", "ចូលចិត្តសន្ទនា", "ចង់ផ្លាស់ប្តូរការងារ"], hintKo: "서ង់이 서로 통하지 않거나 공통된 생각이 없다.", hintKm: "គំនិតមិនស៊ីសង្វាក់គ្នា ឬគ្មានការយល់ចិត្តគ្នាទៅវិញទៅមក។", desc: "공감대 (ចំណុចរួម/ការយល់ចិត្ត) + 가 없다 (គ្មាន)។ ប្រើពេលមនុស្សពីរនាក់គិតមិនដូចគ្នា ឬមិនចុះសម្រុងគ្នា។" },
+      { id: 2, word: "관심을 갖다", reading: "ក្វាន់-ស៊ី-មុល ខាត់-តា", correct: "មានការចាប់អារម្មណ៍/យកចិត្តទុកដាក់", options: ["មានការចាប់អារម្មណ៍/យកចិត្តទុកដាក់", "ធ្វើព្រងើយកន្តើយ", "ដើរចេញឆ្ងាយ", "កាត់បន្ថយទំនាក់ទំនង"], hintKo: "어떤 것에 마음이 끌리거나 주의를 기울이다.", hintKm: "យកចិត្តទុកដាក់ ឬមានអារម្មណ៍ទាក់ទាញទៅលើរឿងអ្វីមួយ។", desc: "관심 (ការចាប់អារម្មណ៍) + 을 갖다 (មាន/យក)។ មានន័យថា បើកចិត្តយកចិត្តទុកដាក់លើនរណាម្នាក់ ឬអ្វីមួយ។" },
+      { id: 3, word: "사이가 멀어지다", reading: "សា-អ៊ី-ហ្គា ម៉ល-អរ-ជី-ដា", correct: "ទំនាក់ទំនងកាន់តែលំអាក/ឆ្ងាយពីគ្នា", options: ["ទំនាក់ទំនងកាន់តែលំអាក/ឆ្ងាយពីគ្នា", "ស្និទ្ធស្នាលគ្នាជាងមុន", "ឈ្លោះប្រកែកគ្នាខ្លាំង", "ការស្វាគមន៍"], hintKo: "서로의 관계가 친하지 않게 되다.", hintKm: "ទំនាក់ទំនងរវាងមនុស្សពីរនាក់ប្រែជាមិនស្និទ្ធស្នាលដូចមុន។", desc: "사이 (ចន្លោះ/ទំនាក់ទំនង) + 가 멀어지다 (កាន់តែឆ្ងាយ)។ ប្រើនៅពេលដែលមិនសូវបានជួប ឬនិយាយគ្នាធ្វើឱ្យបែកអធ្យាស្រ័យគ្នា។" },
+      { id: 4, word: "사이좋다", reading: "សា-អ៊ី ឆូថ-តា", correct: "មានទំនាក់ទំនងល្អជាមួយគ្នា/ចុះសម្រុងគ្នា", options: ["មានទំនាក់ទំនងល្អជាមួយគ្នា/ចុះសម្រុងគ្នា", "ស្អប់ខ្ពើមគ្នា", "មិននិយាយរកគ្នា", "ច្រណែនគ្នា"], hintKo: "서로 친하게 잘 지내다.", hintKm: "រស់នៅ ឬរាប់អានគ្នាដោយភាពស្និទ្ធស្នាល និងចុះសម្រុងល្អ។", desc: "사이 (ទំនាក់ទំនង) + 좋다 (ល្អ)។ សំដៅលើមិត្តភាព ឬទំនាក់ទំនងការងារដែលរលូនគ្មានជម្លោះ។" },
+      { id: 5, word: "연락이 끊기다", reading: "យ៉ន់-រ៉ា-គី គឹន-ឃី-ដា", correct: "ដាច់ការទាក់ទង", options: ["ដាច់ការទាក់ទង", "ទូរស័ព្ទជារៀងរាល់ថ្ងៃ", "ផ្ញើសារស្វាគមន៍", "ណាត់ជួបគ្នា"], hintKo: "서로 소식을 주고받는 일이 없어지다.", hintKm: "បាត់ដំណឹងពីគ្នា ឬលែងមានការផ្ញើសារសួរសុខទុក្ខគ្នា។", desc: "연락 (ការទាក់ទង) + 이 끊기다 (ត្រូវគេកាត់ផ្តាច់/ដាច់)។ ប្រើពេលបាត់បង់ការទាក់ទងគ្នារយៈពេលយូរ។" },
+      { id: 6, word: "위로", reading: "វី-រ៉ូ", correct: "ការលួងលោម/លើកទឹកចិត្ត", options: ["ការលួងលោម/លើកទឹកចិត្ត", "ការស្តីបន្ទោស", "ការបញ្ជា", "ការបដិសេធ"], hintKo: "슬프거나 힘든 사람에게 따뜻한 말을 해주다.", hintKm: "ការនិយាយពាក្យល្អៗទៅកាន់អ្នកដែលកំពុងកើតទុក្ខ ឬលំបាកចិត្ត។", desc: "위로 (ការលួងលោម/ការផ្តល់កម្លាំងចិត្ត)។ ឧទាហរណ៍៖ 위로를 하다 (លួងលោម)។" },
+      { id: 7, word: "선배", reading: "ស៊ន់-ប៊ែ", correct: "រៀមច្បង/អ្នកមកមុន", options: ["រៀមច្បង/អ្នកមកមុន", "ជំនាន់ក្រោយ", "មេកើយ", "ប្រធានប្រធានាធិបតី"], hintKo: "학교나 직장에서 자기보다 먼저 들어온 사람.", hintKm: "អ្នកដែលបានចូលរៀន ឬចូលធ្វើការនៅក្នុងស្ថាប័នមុនខ្លួន។", desc: "선배 (រៀមច្បង)។ ផ្ទុយនឹងពាក្យ 후배 (ជំនាន់ក្រោយ)។" },
+      { id: 8, word: "줄이다", reading: "ជូ-រី-ដា", correct: "កាត់បន្ថយ/ធ្វើឱ្យតិចចុះ", options: ["កាត់បន្ថយ/ធ្វើឱ្យតិចចុះ", "បង្កើនឡើង", "រក្សាទុកដដែល", "លុបបំបាត់ចោល"], hintKo: "양이나 크기를 전보다 작게 하다.", hintKm: "ធ្វើឱ្យបរិមាណ ទំហំ ឬពេលវេលាតិចជាងមុន។", desc: "줄이다 (កាត់បន្ថយ)។ ឧទាហរណ៍៖ 비용을 줄이다 (កាត់បន្ថយការចំណាយ)។" },
+      { id: 9, word: "대하다", reading: "ទែ-ហា-ដា", correct: "ប្រព្រឹត្តចំពោះ/ទាក់ទងនឹង", options: ["ប្រព្រឹត្តចំពោះ/ទាក់ទងនឹង", "យល់ព្រមតាម", "រៀនសូត្រតាម", "ផ្លាស់ទី"], hintKo: "사람이나 사물을 어떤 태도로 대우하다.", hintKm: "ការបង្ហាញឥរិយាបថ ឬទង្វើណាមួយទៅកាន់មនុស្ស ឬវត្ថុជុំវិញខ្លួន។", desc: "대하다 (ប្រព្រឹត្តចំពោះ/រាប់អាន)។ ឧទាហរណ៍៖ 친절하게 대하다 (ប្រព្រឹត្តចំពោះដោយរាក់ទាក់)។" },
+      { id: 10, word: "안부", reading: "អាន់-ប៊ូ", correct: "ការសួរសុខទុក្ខ/ដំណឹងសុខទុក្ខ", options: ["ការសួរសុខទុក្ខ/ដំណឹងសុខទុក្ខ", "ការសុំទោស", "ការណែនាំខ្លួន", "ការស្នើសុំ"], hintKo: "어떤 사람이 잘 지내고 있는지 묻는 소식.", hintKm: "ការសួរនាំដើម្បីដឹងថានរណាម្នាក់កំពុងរស់នៅដោយសុខសប្បាយឬទេ៖", desc: "안부 (សុខទុក្ខ)។ ឧទាហរណ៍៖ 안부를 묻다 (សួរសុខទុក្ខ)។" },
+      { id: 11, word: "후배", reading: "ហ៊ូ-ប៊ែ", correct: "ជំនាន់ក្រោយ/អ្នកមកក្រោយ", options: ["ជំនាន់ក្រោយ/អ្នកមកក្រោយ", "រៀមច្បង", "អ្នកគ្រប់គ្រង", "មិត្តភក្តិ"], hintKo: "학교나 직장에서 자기보다 나중에 들어온 사람.", hintKm: "អ្នកដែលបានចូលរៀន ឬចូលធ្វើការនៅក្នុងស្ថាប័នក្រោយខ្លួន។", desc: "후배 (ជំនាន់ក្រោយ/អ្នកបន្តវេន)។ ផ្ទុយនឹងពាក្យ 선배 (រៀមច្បង)។" },
+      { id: 12, word: "문제를 풀다", reading: "មុន-ជេ-រុល ភុល-ដា", correct: "ដោះស្រាយបញ្ហា/ដោះស្រាយលំហាត់", options: ["ដោះស្រាយបញ្ហា/ដោះស្រាយលំហាត់", "បង្កើតបញ្ហា", "ជៀសវាងបញ្ហា", "ការស្តាប់បង្គាប់"], hintKo: "질문이나 어려운 상황을 해결하다.", hintKm: "ការស្វែងរកចម្លើយ ឬវិធីសាស្ត្រដើម្បីបញ្ចប់ស្ថានភាពលំបាក ឬលំហាត់។", desc: "문제 (បញ្ហា/សំណួរ) + 풀다 (ដោះស្រាយ/ស្រាយ)។" },
+      { id: 13, word: "상사", reading: "សាំង-សា", correct: "អ្នកមានតំណែងខ្ពស់ជាង/មេកើយ", options: ["អ្នកមានតំណែងខ្ពស់ជាង/មេកើយ", "បុគ្គលិកថ្នាក់ក្រោម", "អតិថិជន", "អ្នកជំនាញ"], hintKo: "직장에서 자기보다 직급이 높은 사람.", hintKm: "អ្នកដែលមានឋានៈ ឬតំណែងខ្ពស់ជាងខ្លួននៅក្នុងក្រុមហ៊ុន ឬកន្លែងធ្វើការ។", desc: "상사 (មេកើយ/អ្នកគ្រប់គ្រងផ្ទាល់)។ ផ្ទុយនឹង 부하 (បុគ្គលិកក្រោមឱវាទ)។" },
+      { id: 14, word: "외우다", reading: "វ៉េ-អ៊ូ-ដា", correct: "ទន្ទិញចាំមាត់/ចងចាំ", options: ["ទន្ទិញចាំមាត់/ចងចាំ", "បំភ្លេចចោល", "សរសេរអត្ថបទ", "បកប្រែភាសា"], hintKo: "기억해서 머릿속에 다 넣어 두다.", hintKm: "ការធ្វើឱ្យខួរក្បាលចងចាំអ្វីមួយបានយ៉ាងច្បាស់ដោយមិនមើលសៀវភៅ។", desc: "외우다 (ទន្ទិញ/ចាំមាត់)។ ឧទាហរណ៍៖ 단어를 외우다 (ទន្ទិញពាក្យសព្ទ)។" },
+      { id: 15, word: "지시", reading: "ជី-ស៊ី", correct: "ការបង្គាប់បញ្ជា/ការណែនាំឱ្យធ្វើ", options: ["ការបង្គាប់បញ្ជា/ការណែនាំឱ្យធ្វើ", "ការអង្វរករ", "ការផ្តល់យោបល់", "ការសុំច្បាប់"], hintKo: "윗사람이 아랫사람에게 무엇을 하라고 시키는 것.", hintKm: "ការដែលអ្នកធំ ឬមេកើយបញ្ជាឱ្យអ្នកក្រោមបង្គាប់ធ្វើកិច្ចការអ្វីមួយ។", desc: "지시 (ការណែនាំ/ការបញ្ជា)។ ឧទាហរណ៍៖ 상사의 지시 (ការបង្គាប់បញ្ជារបស់មេកើយ)។" },
+      { id: 16, word: "적응하다", reading: "ចុក-អ៊ុង-ហា-ដា", correct: "សម្របខ្លួន/ទំលាប់នឹង", options: ["សម្របខ្លួន/ទំលាប់នឹង", "បដិសេធចោល", "រត់គេចខ្លួន", "ផ្លាស់ប្តូរទីកន្លែង"], hintKo: "새로운 환경이나 조건에 익숙해지다.", hintKm: "ការធ្វើខ្លួនឱ្យស៊ាំ ឬស៊ូនឹងបរិយាកាស និងលក្ខខណ្ឌថ្មីៗ។", desc: "적응하다 (សម្របខ្លួន)។ ឧទាហរណ៍៖ 한국 생활에 적응하다 (សម្របខ្លួននឹងការរស់នៅប្រទេសកូរ៉េ)។" },
+      { id: 17, word: "거절하다", reading: "ខរ-ចល-ហា-ដា", correct: "បដិសេធ/មិនព្រមទទួល", options: ["បដិសេធ/មិនព្រមទទួល", "យល់ព្រម", "ស្នើសុំជំនួយ", "ជួយជ្រោមជ្រែង"], hintKo: "요구어나 제안을 받지 않고 물리치다.", hintKm: "ការមិនព្រមទទួលយកការស្នើសុំ ការអញ្ជើញ ឬសំណើពីអ្នកដទៃ។", desc: "거절하다 (បដិសេធ)។ ផ្ទុយនឹង 수락하다/받아들이다 (យល់ព្រមទទួល)។" },
+      { id: 18, word: "요청", reading: "យ៉ូ-ឆង់", correct: "ការស្នើសុំ/ការទាមទារឱ្យជួយ", options: ["ការស្នើសុំ/ការទាមទារឱ្យជួយ", "ការបញ្ជាដាច់ខាត", "ការផ្តល់រង្វាន់", "ការលាឈប់"], hintKo: "필요한 일을 해 달라고 부탁하는 것.", hintKm: "ការសុំឱ្យគេជួយធ្វើអ្វីមួយដែលចាំបាច់សម្រាប់ខ្លួន។", desc: "요청 (ការស្នើសុំ)។ ឧទាហរណ៍៖ 도움을 요청하다 (ស្នើសុំជំនួយ)។" },
+      { id: 19, word: "노력 중이다", reading: "ណូ-រ្យក ជុង-អ៊ី-ដា", correct: "កំពុងខិតខំប្រឹងប្រែង", options: ["កំពុងខិតខំប្រឹងប្រែង", "កំពុងតែសម្រាក", "បោះបង់ចោលហើយ", "ជោគជ័យហើយ"], hintKo: "목적을 이루기 위해 열심히 힘쓰고 있는 상태이다.", hintKm: "ស្ថិតក្នុងសកម្មភាពព្យាយាមធ្វើកិច្ចការអ្វីមួយឱ្យអស់ពីសមត្ថភាព។", desc: "노력 (ការប្រឹងប្រែង) + 중이다 (កំពុងតែនៅក្នុងដំណាក់កាល)។" },
+      { id: 20, word: "방법", reading: "បាន-បប់", correct: "វិធីសាស្ត្រ/របៀបធ្វើ", options: ["វិធីសាស្ត្រ/របៀបធ្វើ", "លទ្ធផលចុងក្រោយ", "បញ្ហាប្រឈម", "គោលដៅ"], hintKo: "어떤 일을 하기 위한 수단이나 길.", hintKm: "មធ្យោបាយ ឬផ្លូវដើម្បីធ្វើកិច្ចការអ្វីមួយឱ្យសម្រេចបានផល។", desc: "방법 (វិធី/វិធីសាស្ត្រ)។ ឧទាហរណ៍៖ 해결 방법 (វិធីដោះស្រាយ)។" },
+      { id: 21, word: "이야기를 나누다", reading: "អ៊ី-យ៉ា-គី-រុល ណា-នូ-ដា", correct: "និយាយពិភាក្សាគ្នា/ជជែកគ្នា", options: ["និយាយពិភាក្សាគ្នា/ជជែកគ្នា", "ឈ្លោះប្រកែកគ្នា", "រក្សាភាពស្ងៀមស្ងាត់", "ស្តាប់ការបង្រៀន"], hintKo: "서로 의견이나 말을 주고받다.", hintKm: "ការសន្ទនាចែករំលែកមតិយោបល់ ឬរឿងរ៉ាវទៅវិញទៅមក។", desc: "이야기 (រឿងរ៉ាវ/ការសន្ទនា) + 나누다 (ចែករំលែក)។ សំដៅលើការពិភាក្សាដោយសន្តិវិធី។" },
+      { id: 22, word: "솔직하다", reading: "ស៊ុល-ចីក-ហា-ដា", correct: "ស្មោះត្រង់/ត្រង់ទៅត្រង់មក", options: ["ស្មោះត្រង់/ត្រង់ទៅត្រង់មក", "កុហកបោកប្រាស់", "លាក់ពុតត្បុត", "អៀនប្រៀនច្រើន"], hintKo: "거짓이 없고 마음이 바르다.", hintKm: "ការនិយាយ ឬបង្ហាញអារម្មណ៍ពិតៗដោយមិនលាក់បាំង ឬកុហក។", desc: "솔직하다 (ស្មោះត្រង់/បើកចំហចិត្ត)។ ឧទាហរណ៍៖ 솔직하게 말하다 (និយាយតាមត្រង់)។" },
+      { id: 23, word: "동호회", reading: "ទុង-ហូ-ហ្វេ", correct: "សមាគម/ក្លឹបអ្នកចូលចិត្តរឿងដូចគ្នា", options: ["សមាគម/ក្លឹបអ្នកចូលចិត្តរឿងដូចគ្នា", "ក្រុមហ៊ុនពាណិជ្ជកម្ម", "សាលារៀនរដ្ឋ", "មន្ទីរពេទ្យ"], hintKo: "취미가 같은 사람들이 모여 만든 모임.", hintKm: "ការជួបជុំគ្នានៃក្រុមមនុស្សដែលមានចំណូលចិត្ត ឬការកំសាន្តដូចគ្នា។", desc: "동호회 (ក្លឹបចំណូលចិត្តដូចគ្នា)។ ឧទាហរណ៍៖ 축구 동호회 (ក្លឹបអ្នកចូលចិត្តទាត់បាល់)។" },
+      { id: 24, word: "예의를 지키다", reading: "យ៉េ-អ៊ី-រុល ជី-ឃី-ដា", correct: "រក្សាមារយាទ/គោរពសីលធម៌", options: ["រក្សាមារយាទ/គោរពសីលធម៌", "មិនគោរពច្បាប់", "ធ្វើតាមចិត្តចង់", "ការប្រមាថមើលងាយ"], hintKo: "행동할 때 상대방을 공경하는 규칙을 따르다.", hintKm: "ការគោរពតាមច្បាប់សីលធម៌ និងការបង្ហាញការគោរពចំពោះអ្នកដទៃ។", desc: "예의 (មារយាទ/សីលធម៌) + 지키다 (រក្សា/ការពារ)។ គឺការដឹងខុសត្រូវក្នុងការរស់នៅ។" },
+      { id: 25, word: "대통령", reading: "ទែ-ថុង-រ្យ៉ង់", correct: "ប្រធានាធិបតី", options: ["ប្រធានាធិបតី", "នាយករដ្ឋមន្ត្រី", "អភិបាលខេត្ត", "ប្រធានក្រុមហ៊ុន"], hintKo: "한 나라를 대표하는 최고 지도자.", hintKm: "អ្នកដឹកនាំកំពូលដែលមានតំណែងខ្ពស់ជាងគេក្នុងការគ្រប់គ្រងប្រទេសជាតិ (ប្រព័ន្ធសាធារណរដ្ឋ)។", desc: "대통령 (ប្រធានាធិបតី) ដូចជាប្រធានាធិបតីនៃប្រទេសកូរ៉េខាងត្បូង។" },
+      { id: 26, word: "공감", reading: "កុង-ហ្គាំ", correct: "ការយល់ចិត្ត/ការយល់ស្របតាមអារម្មណ៍", options: ["ការយល់ចិត្ត/ការយល់ស្របតាមអារម្មណ៍", "ការប្រឆាំងមតិ", "ការមិនខ្វល់ខ្វាយ", "ការខឹងសម្បារ"], hintKo: "다른 사람의 감정이나 의견에 자기도 똑같이 느끼는 것.", hintKm: "ការយល់ និងមានអារម្មណ៍ដូចទៅនឹងអ្វីដែលអ្នកដទៃកំពុងជួបប្រទះ។", desc: "공감 (ការយល់ចិត្ត/សមានចិត្ត)។ ឧទាហរណ៍៖ 공감을 얻다 (ទទួលបានការយល់ចិត្ត)។" },
+      { id: 27, word: "말다툼", reading: "ម៉ាល់-ដា-ធុម", correct: "ការឈ្លោះប្រកែកគ្នាដោយសម្តី", options: ["ការឈ្លោះប្រកែកគ្នាដោយសម្តី", "ការវាយតប់គ្នា", "ការសម្របសម្រួល", "ការសើចសប្បាយ"], hintKo: "말을 가지고 옳고 그름을 따지며 싸우는 일.", hintKm: "ជម្លោះដែលប្រើប្រាស់សម្តីតវ៉ា ឬប្រកែករកខុសត្រូវរវាងគ្នា។", desc: "말 (សម្តី) + 다툼 (ការប្រកែក/ជម្លោះ)។ មានន័យថា ជម្លោះពាក្យសម្តី មិនទាន់ដល់ថ្នាក់ប្រើហិង្សា។" },
+      { id: 28, word: "사귀다", reading: "សា-គ្វី-ដា", correct: "រាប់អានមិត្តភក្តិ/ស្រឡាញ់គ្នា", options: ["រាប់អានមិត្តភក្តិ/ស្រឡាញ់គ្នា", "បែកបាក់គ្នា", "ស្អប់មុខគ្នា", "ការដើរចេញ"], hintKo: "서로 친하게 지내며 친구가 되다.", hintKm: "ការបង្កើតទំនាក់ទំនងជិតស្និទ្ធដើម្បីធ្វើជាមិត្តភក្តិ ឬជាគូស្នេហ៍។", desc: "사귀다 (រាប់អានមិត្ត/ទាក់ទងគ្នា)។ ឧទាហរណ៍៖ 친구를 사귀다 (រាប់អានមិត្តភក្តិ)។" },
+      { id: 29, word: "답답하다", reading: "ថាប់-ថាប់-ហា-ដា", correct: "ណែនទ្រូង/ថប់អារម្មណ៍/មិនទាន់ចិត្ត", options: ["ណែនទ្រូង/ថប់អារម្មណ៍/មិនទាន់ចិត្ត", "ស្រឡះចិត្ត/សប្បាយចិត្ត", "រំភើបញាប់ញ័រ", "ធូរស្រាលចិត្ត"], hintKo: "마음이 시원하지 않고 답답한 느낌이 들다.", hintKm: "អារម្មណ៍មិនសូវស្រឡះ ហាក់ដូចជាមានអ្វីមកខ្ទប់ជាប់ក្នុងចិត្ត ឬដោយសារការងារយឺតយ៉ាវមិនទាន់ចិត្ត។", desc: "답답하다 (ថប់ប្រម៉ាត់/ណែនទ្រូង)។ ប្រើក្នុងស្ថានភាពពិបាកដោះស្រាយ ឬជួបមនុស្សនិយាយមិនស្តាប់គ្នា។" },
+      { id: 30, word: "부족하다", reading: "ភូ-ជុក-ហា-ដា", correct: "ខ្វះខាត/មិនគ្រប់គ្រាន់", options: ["ខ្វះខាត/មិនគ្រប់គ្រាន់", "លើសលប់", "ពេញលេញ", "សម្បូរបែប"], hintKo: "양이나 수준이 기준에 모자라다.", hintKm: "បរិមាណ ឬកម្រិតសមត្ថភាពនៅមានកម្រិតទាប មិនទាន់ដល់ស្តង់ដារដែលចង់បាន។", desc: "부족하다 (ខ្វះខាត)។ ឧទាហរណ៍៖ 시간이 부족하다 (ខ្វះខាតពេលវេលា)។" },
+      { id: 31, word: "이직", reading: "អ៊ី-ជីក", correct: "ការផ្លាស់ប្តូរកន្លែងធ្វើការ/ប្តូរការងារ", options: ["ការផ្លាស់ប្តូរកន្លែងធ្វើការ/ប្តូរការងារ", "ការឡើងតំណែង", "ការចូលនិវត្តន៍", "ការបង្កើតក្រុមហ៊ុន"], hintKo: "직장을 다른 곳으로 옮기는 것.", hintKm: "ការឈប់ពីក្រុមហ៊ុនចាស់ ដើម្បីទៅចូលធ្វើការនៅក្នុងក្រុមហ៊ុនថ្មីមួយទៀត។", desc: "이직 (ការប្តូរការងារ)។ ឧទាហរណ៍៖ 이직을 준비하다 (ត្រៀមខ្លួនប្តូរការងារថ្មី)។" },
+      { id: 32, word: "내성적이다", reading: "នែ-សង់-ចុក-អ៊ី-ដា", correct: "មានចរិតអៀនប្រៀន/មិនសូវនិយាយស្តី", options: ["មានចរិតអៀនប្រៀន/មិនសូវនិយាយស្តី", "មានចរិតរួសរាយរាក់ទាក់", "ក្លាហានហួសហេតុ", "កាចសាហាវ"], hintKo: "마음을 밖으로 잘 드러내지 않는 성격이다.", hintKm: "ចរិតលក្ខណៈមនុស្សដែលចូលចិត្តភាពស្ងប់ស្ងាត់ មិនសូវចូលចិត្តបង្ហាញអារម្មណ៍ជាសាធារណៈ។", desc: "내성적 (ចរិតបែបគិតខាងក្នុង/Introvert)។ ផ្ទុយនឹង 외향적 (រួសរាយ/Extrovert)។" },
+      { id: 33, word: "옮기다", reading: "អ៊ុម-ឃី-ដា", correct: "ផ្លាស់ទី/រើកន្លែង/ប្តូរទីតាំង", options: ["ផ្លាស់ទី/រើកន្លែង/ប្តូរទីតាំង", "រក្សានៅដដែល", "សាងសង់ថ្មី", "ការបំផ្លាញ"], hintKo: "어떤 대상을 다른 자리로 바꾸어 놓다.", hintKm: "ការដក ឬផ្លាស់ប្តូរវត្ថុ ឬខ្លួនឯងពីកន្លែងមួយទៅកាន់កន្លែងមួយទៀត។", desc: "옮기다 (ផ្លាស់ប្តូរ/រើ)។ ឧទាហរណ៍៖ 자리를 옮기다 (ប្តូរកៅអី/ផ្លាស់ទីកន្លែងអង្គុយ)។" },
+      { id: 34, word: "속도", reading: "សុប-តូ", correct: "ល្បឿន", options: ["ល្បឿន", "ទម្ងន់", "កម្ពស់", "ចម្ងាយផ្លូវ"], hintKo: "물체가 움직이는 빠르기.", hintKm: "កម្រិតនៃភាពលឿន ឬយឺត ក្នុងការធ្វើចលនា ឬការធ្វើដំណើររបស់វត្ថុអ្វីមួយ។", desc: "속도 (ល្បឿន)។ ឧទាហរណ៍៖ 속도를 줄이다 (កាត់បន្ថយល្បឿន)។" },
+      { id: 35, word: "대부분", reading: "ថែ-ភូ-ប៊ុន", correct: "ភាគច្រើន/ស្ទើរតែទាំងអស់", options: ["ភាគច្រើន/ស្ទើរតែទាំងអស់", "ភាគតិចបំផុត", "ពាក់កណ្តាលច្បាស់លាស់", "គ្មានទាល់តែសោះ"], hintKo: "전체의 절반이 훨씬 넘는 많은 부분.", hintKm: "ចំនួនឬចំណែកដែលលើសពីពាក់កណ្តាលនៃចំនួនសរុបទាំងអស់។", desc: "대부분 (ភាគច្រើន)។ ឧទាហរណ៍៖ 대부분의 사람 (មនុស្សភាគច្រើន)។" }
+    ];
+
+    // 2. State Variables
+    let currentIdx = 0;
+    let score = 0;
+    let currentAudio = null;
+    let isPlaying = false;
+    let userAnswersHistory = []; // Tracks detailed performance for Review Mode
+
+    // 3. Audio Controller (Dual-Engine TTS with Web Speech API Fallback)
+    function toggleAudio() {
+      const item = wordDataset[currentIdx];
+      
+      if (isPlaying) {
+        if (currentAudio) {
+          currentAudio.pause();
+        } else {
+          window.speechSynthesis.cancel();
+        }
+        setAudioState(false);
+        return;
+      }
+
+      setAudioState(true);
+      const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ko&client=tw-button&q=${encodeURIComponent(item.word)}`;
+      
+      currentAudio = new Audio(googleTtsUrl);
+      
+      currentAudio.play().then(() => {
+        currentAudio.onended = () => setAudioState(false);
+      }).catch(err => {
+        console.warn("Google TTS blocked/failed, executing Fallback Web Speech API engine...", err);
+        currentAudio = null;
+        executeWebSpeechFallback(item.word);
+      });
+    }
+
+    function executeWebSpeechFallback(text) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ko-KR';
+      
+      utterance.onend = () => setAudioState(false);
+      utterance.onerror = () => setAudioState(false);
+      
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function setAudioState(playing) {
+      isPlaying = playing;
+      document.getElementById('audio-icon').innerText = playing ? "⏸" : "🔈";
+      document.getElementById('audio-text').innerText = playing ? "កំពុងអាន..." : "ស្តាប់សំឡេង";
+    }
+
+    function playHintAudio() {
+      const item = wordDataset[currentIdx];
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(item.hintKo);
+      utterance.lang = 'ko-KR';
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 4. Game Power-up Mechanics
+    function useHint() {
+      const item = wordDataset[currentIdx];
+      const hintBox = document.getElementById('hint-box');
+      document.getElementById('korean-hint').innerText = item.hintKo;
+      document.getElementById('khmer-hint').innerText = item.hintKm;
+      hintBox.classList.remove('hidden');
+    }
+
+    function useFiftyFifty() {
+      const item = wordDataset[currentIdx];
+      const buttons = document.querySelectorAll('.option-btn');
+      let wrongRemovedCount = 0;
+      
+      buttons.forEach(btn => {
+        if (btn.innerText !== item.correct && wrongRemovedCount < 2 && !btn.disabled) {
+          btn.style.opacity = '0.2';
+          btn.disabled = true;
+          wrongRemovedCount++;
+        }
+      });
+    }
+
+    // 5. Quiz UI Renderer 
+    function renderQuestion() {
+      // Clear specific hint layout
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('explanation-container').classList.add('hidden');
+      
+      const item = wordDataset[currentIdx];
+      
+      // Update core view text elements
+      document.getElementById('question-number').innerText = `សំណួរទី ${currentIdx + 1}/${wordDataset.length}`;
+      document.getElementById('korean-word').innerText = item.word;
+      document.getElementById('khmer-reading').innerText = `[${item.reading}]`;
+      
+      // Progress Sync Area
+      const pct = ((currentIdx) / wordDataset.length) * 100;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // Options Injections (Randomized per appearance request)
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      // Create a shallow copy & shuffle
+      const shuffledOptions = [...item.options].sort(() => Math.random() - 0.5);
+
+      shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "option-btn w-full text-left bg-slate-800/80 hover:bg-slate-700/80 text-white font-medium py-3 px-4 rounded-xl border border-slate-700/60 transition duration-150 text-sm flex justify-between items-center";
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(btn, opt);
+        optionsContainer.appendChild(btn);
+      });
+      
+      // Auto-play pronunciation cleanly per slide transition
+      setTimeout(() => { toggleAudio(); }, 300);
+    }
+
+    // 6. Evaluation Logic
+    function checkAnswer(selectedBtn, selectedVal) {
+      // Halt multi-click operations
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.disabled = true);
+      
+      if (isPlaying) {
+        window.speechSynthesis.cancel();
+        if(currentAudio) currentAudio.pause();
+        setAudioState(false);
+      }
+
+      const item = wordDataset[currentIdx];
+      const isCorrect = (selectedVal === item.correct);
+      
+      if (isCorrect) {
+        score++;
+        document.getElementById('score-display').innerText = score;
+        selectedBtn.classList.remove('bg-slate-800/80', 'border-slate-700/60');
+        selectedBtn.classList.add('bg-[#10B981]', 'border-[#10B981]', 'text-black', 'font-bold');
+        document.getElementById('status-alert').innerHTML = `<span class="text-[#10B981]">✓ ត្រឹមត្រូវហើយ!</span>`;
+      } else {
+        selectedBtn.classList.remove('bg-slate-800/80', 'border-slate-700/60');
+        selectedBtn.classList.add('bg-[#EF4444]', 'border-[#EF4444]');
+        document.getElementById('status-alert').innerHTML = `<span class="text-[#EF4444]">✕ មិនត្រឹមត្រូវទេ!</span>`;
+        
+        // Emphasize the true match element visually
+        buttons.forEach(b => {
+          if (b.innerText === item.correct) {
+            b.classList.remove('bg-slate-800/80');
+            b.classList.add('bg-[#10B981]/20', 'border-[#10B981]', 'text-[#10B981]');
+          }
+        });
+      }
+
+      // Record performance array for Review Panel computation
+      userAnswersHistory.push({
+        word: item.word,
+        reading: item.reading,
+        correct: item.correct,
+        isCorrect: isCorrect,
+        desc: item.desc
+      });
+
+      // Populate Explanation Text Section
+      document.getElementById('explanation-text').innerText = item.desc;
+      document.getElementById('explanation-container').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentIdx++;
+      if (currentIdx < wordDataset.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // 7. Review Panel & History Construction
+    function showResults() {
+      document.getElementById('progress-bar').style.width = `100%`;
+      document.getElementById('quiz-container').classList.add('hidden');
+      
+      const resultContainer = document.getElementById('result-container');
+      resultContainer.classList.remove('hidden');
+      document.getElementById('final-score').innerText = score;
+
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = '';
+
+      userAnswersHistory.forEach((record, index) => {
+        const row = document.createElement('div');
+        row.className = `p-4 rounded-xl border ${record.isCorrect ? 'bg-[#10B981]/5 border-[#10B981]/20' : 'bg-[#EF4444]/5 border-[#EF4444]/20'} space-y-1.5`;
+        
+        row.innerHTML = `
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-bold ${record.isCorrect ? 'text-[#10B981]' : 'text-[#EF4444]'} block">សំណួរទី ${index + 1} (${record.isCorrect ? 'ត្រូវ' : 'ខុស'})</span>
+              <h4 class="text-lg font-bold text-white">${record.word} <span class="text-xs text-[#94A3B8] font-normal">[${record.reading}]</span></h4>
+            </div>
+          </div>
+          <p class="text-sm text-slate-300"><strong class="text-amber-400">ន័យពាក្យ៖</strong> ${record.correct}</p>
+          <p class="text-xs text-[#94A3B8] leading-relaxed bg-slate-900/40 p-2 rounded border border-slate-800/60 mt-1">${record.desc}</p>
+        `;
+        reviewList.appendChild(row);
+      });
+    }
+
+    function restartQuiz() {
+      currentIdx = 0;
+      score = 0;
+      userAnswersHistory = [];
+      document.getElementById('score-display').innerText = "0";
+      document.getElementById('result-container').classList.add('hidden');
+      document.getElementById('quiz-container').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    // Initial Bootstrap
+    window.onload = function() {
+      renderQuestion();
+    };
+  </script>
+</body>
+</html>
